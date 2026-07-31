@@ -17,44 +17,81 @@ OPENAI_TOOLS = [
     {
         "type": "function",
         "name": "list_tracked_items",
-        "description": "List all items currently being tracked.",
-        "parameters": {}
+        "description": (
+            "List all items currently being tracked, including their "
+            "IDs, names, current prices, URLs, and statuses."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": False,
+        },
+        "strict": True,
     },
 
     {
         "type": "function",
         "name": "get_price_history",
-        "description": "Get the price history for a specific item by its ID.",
-        "parameters": [
-            {
-                "name": "item_id",
-                "type": "integer",
-                "description": "The ID of the item to retrieve price history for."
-            }
-        ]
+        "description": (
+            "Get all recorded prices for a specific tracked item, "
+            "ordered from newest to oldest."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "item_id": {
+                    "type": "integer",
+                    "description": (
+                        "The database ID of the tracked item."
+                    ),
+                }
+            },
+            "required": ["item_id"],
+            "additionalProperties": False,
+        },
+        "strict": True,
     },
 
     {
         "type": "function",
         "name": "calculate_price_change",
-        "description": "Calculate the price change for a specific item by its ID.",
-        "parameters": [
-            {
-                "name": "item_id",
-                "type": "integer",
-                "description": "The ID of the item to calculate price change for."
+        "description": (
+            "Calculate the price change for a specific tracked item "
+            "using one of several comparison methods."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "item_id": {
+                    "type": "integer",
+                    "description": (
+                        "The database ID of the tracked item."
+                    ),
+                },
+                "comparison": {
+                    "type": "string",
+                    "enum": [
+                        "overall",
+                        "distinct",
+                        "previous",
+                    ],
+                    "description": (
+                        "'overall' compares the oldest and newest prices; "
+                        "'distinct' compares the two most recent different "
+                        "prices; 'previous' compares the two most recent "
+                        "recorded prices."
+                    ),
+                },
             },
-            {
-                "name": "comparison",
-                "type": "string",
-                "description": (
-                    "The type of price change comparison to perform. "
-                    "Options are 'overall', 'distinct', or 'previous'."
-                    "Overall compares the first and last prices, distinct compares the most recent two distinct prices, and previous compares the last two recorded prices."
-                )
-            }
-        ]
-    }
+            "required": [
+                "item_id",
+                "comparison",
+            ],
+            "additionalProperties": False,
+        },
+        "strict": True,
+    },
 ]
 
 AGENT_INSTRUCTIONS = """
