@@ -108,18 +108,17 @@ If an item ID is required but the user did not provide one, ask for it.
 
 """
 
-def run_agent(user_message: str) -> str:
+def run_agent(user_message: str, input_items: list) -> str:
     """
     Send one user message to the LLM, execute any requested tools,
     and return the LLM's final text response.
     """
-
-    input_items = [
+    input_items.append(
         {
-            "role": "user",
-            "content": user_message,
+                "role": "user",
+                "content": user_message,
         }
-    ]
+    )
 
     # Limit the number of tool-calling rounds in case something goes wrong.
     for _ in range(5):
@@ -193,8 +192,9 @@ def run_agent(user_message: str) -> str:
 def main() -> None:
     print("Price Tracker Agent")
     print("Type 'quit' to stop.\n")
-
+    input_items = []
     while True:
+
         user_message = input("You: ").strip()
 
         if user_message.lower() in {"quit", "exit"}:
@@ -205,7 +205,7 @@ def main() -> None:
             continue
 
         try:
-            answer = run_agent(user_message)
+            answer = run_agent(user_message, input_items)
             print(f"Agent: {answer}\n")
 
         except Exception as error:
